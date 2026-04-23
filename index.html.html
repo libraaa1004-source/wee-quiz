@@ -1,205 +1,1077 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>마음 정원 퀴즈 - 남원위(Wee)센터</title>
-    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap');
-        body { font-family: 'Nanum+Gothic', sans-serif; line-height: 1.6; }
-        .break-keep { word-break: keep-all; }
-        .fade-in { animation: fadeIn 0.5s ease-in-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>마음 정원 퀴즈 - 남원위(Wee)센터</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nanum Gothic',sans-serif;background:#bbf7d0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:white;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,0.15);width:100%;max-width:640px;padding:32px;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+h1{font-size:2.2rem;font-weight:800;color:#15803d;text-align:center;margin-bottom:8px}
+.subtitle{text-align:center;color:#6b7280;font-weight:700;margin-bottom:28px;word-break:keep-all}
+.btn{width:100%;padding:18px;border:none;border-radius:16px;font-size:1.2rem;font-weight:800;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn-elem{background:#4ade80;color:white;margin-bottom:12px}
+.btn-elem:hover{background:#22c55e}
+.btn-mid{background:#16a34a;color:white}
+.btn-mid:hover{background:#15803d}
+.btn-next{background:#22c55e;color:white;width:100%;padding:16px;border:none;border-radius:14px;font-size:1.1rem;font-weight:800;cursor:pointer;font-family:inherit}
+.btn-next:hover{background:#16a34a}
+.btn-home{background:#e5e7eb;color:#4b5563;width:100%;padding:14px;border:none;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px}
+.btn-home:hover{background:#d1d5db}
+.progress-bar{background:#e5e7eb;border-radius:99px;height:10px;overflow:hidden;margin-bottom:20px}
+.progress-fill{background:#22c55e;height:100%;border-radius:99px;transition:width .4s}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.nav-home{background:none;border:none;color:#9ca3af;font-weight:700;cursor:pointer;font-size:.9rem;font-family:inherit}
+.nav-home:hover{color:#22c55e}
+.nav-count{color:#16a34a;font-weight:800;font-size:.95rem}
+.question{font-size:1.25rem;font-weight:800;color:#1f2937;text-align:center;line-height:1.5;word-break:keep-all;padding:28px 0}
+.ox-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.btn-o{background:#eff6ff;color:#2563eb;border:3px solid #bfdbfe;border-radius:20px;font-size:3.5rem;padding:28px;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-o:hover{background:#dbeafe}
+.btn-x{background:#fff1f2;color:#dc2626;border:3px solid #fecaca;border-radius:20px;font-size:3.5rem;padding:28px;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-x:hover{background:#fee2e2}
+.btn-o:active,.btn-x:active{transform:scale(.96)}
+.result-box{text-align:center;padding:12px 16px;border-radius:12px;font-weight:800;font-size:1.1rem;margin-bottom:16px}
+.correct{background:#dbeafe;color:#1d4ed8}
+.wrong{background:#ffedd5;color:#c2410c}
+.explain{background:#f9fafb;border-left:6px solid #4ade80;border-radius:12px;padding:18px;color:#374151;line-height:1.7;word-break:keep-all;font-weight:500;margin-bottom:16px}
+.final-badge{border-radius:20px;padding:24px;text-align:center;margin-bottom:20px}
+.final-title{font-size:1.7rem;font-weight:800;margin-bottom:8px}
+.final-msg{font-size:1rem;font-weight:700;color:#374151;word-break:keep-all}
+.score-box{background:#fefce8;border:2px solid #fde68a;border-radius:20px;padding:20px;text-align:center;margin-bottom:20px}
+.score-label{color:#6b7280;font-weight:700;margin-bottom:4px}
+.score-num{font-size:2.5rem;font-weight:800;color:#b45309}
+.score-total{font-size:1.1rem;color:#92400e;font-weight:700}
+.footer-info{border-top:1px solid #e5e7eb;padding-top:16px;text-align:center}
+.footer-hint{color:#9ca3af;font-weight:700;font-size:.9rem;margin-bottom:4px}
+.footer-tel{font-size:1.3rem;font-weight:800;color:#15803d}
+.footer-sub{font-size:.75rem;color:#9ca3af;margin-top:4px}
+.footer-org{margin-top:20px;padding-top:16px;border-top:1px solid #e5e7eb;text-align:center;color:#9ca3af;font-size:.85rem;font-weight:700}
+</style>
 </head>
-<body class="bg-green-50 text-gray-800">
-    <div id="root"></div>
+<body>
+<div class="card" id="app"></div>
+<script>
+// canvas-confetti v1.9.4 built on 2025-10-25T05:14:56.640Z
+!(function (window, module) {
+// source content
+/* globals Map */
 
-    <script type="text/babel">
-        const { useState } = React;
+(function main(global, module, isWorker, workerSize) {
+  var canUseWorker = !!(
+    global.Worker &&
+    global.Blob &&
+    global.Promise &&
+    global.OffscreenCanvas &&
+    global.OffscreenCanvasRenderingContext2D &&
+    global.HTMLCanvasElement &&
+    global.HTMLCanvasElement.prototype.transferControlToOffscreen &&
+    global.URL &&
+    global.URL.createObjectURL);
 
-        const elementaryData = [
-            { q: "도움이 필요할 때 24시간 전화할 수 있는 번호는 109이다.", a: "O", e: "109는 '1명의 생명도 자살 없이(0) 구하자(9)'라는 뜻이에요. 24시간 언제든 여러분의 이야기를 들어줄 준비가 되어 있답니다." },
-            { q: "마음이 힘들 때 109 외에도 1388(청소년전화)이나 129(보건복지상담)를 통해서도 도움을 받을 수 있다.", a: "O", e: "맞아요! 109뿐만 아니라 청소년을 위한 1388, 보건복지 도움을 주는 129 등 다양한 곳에서 여러분을 기다리고 있어요." },
-            { q: "죽고 싶다는 말을 자주 하는 사람은 실제로 행동하지 않을 것이다.", a: "X", e: "죽고 싶다는 말은 도와달라는 아주 중요한 신호예요. 절대 가볍게 넘기지 말고 어른들에게 알려야 해요." },
-            { q: "친구가 비밀이라고 해도, 친구의 안전을 위해서라면 선생님께 말씀드리는 것이 좋다.", a: "O", e: "친구의 생명을 지키는 일은 비밀을 지키는 것보다 훨씬 중요해요. 혼자 고민하지 말고 믿을 수 있는 어른에게 꼭 말해요." },
-            { q: "누구나 살면서 가끔은 아주 힘든 마음을 가질 수 있다.", a: "O", e: "힘든 마음은 누구나 겪을 수 있는 자연스러운 일이에요. 하지만 그때는 꼭 도움을 받아야 해요." },
-            { q: "마음이 아주 힘든 사람은 힘든 티를 미리 내기도 한다.", a: "O", e: "말투가 변하거나, 소중한 물건을 나눠주는 등 위험한 신호를 미리 보내기도 해요." },
-            { q: "자살하고 싶어 하는 사람은 미리 신호를 보낸다.", a: "O", e: "갑자기 주변을 정리하거나 평소와 다른 모습을 보인다면, 그것은 도와달라는 마음의 신호일 수 있어요." },
-            { q: "죽고 싶다고 말하는 사람은 그저 관심받고 싶어서 그러는 것이다.", a: "X", e: "관심을 끌려는 것이 아니라, 지금 너무 힘들어서 어찌할 바를 모르는 상태인 거예요. 진심 어린 관심이 필요해요." },
-            { q: "힘들어하는 친구에게 '진짜 죽을 건 아니지?'라고 직접 묻는 것은 위험하다.", a: "X", e: "오히려 조심스럽고 직접적으로 물어보는 것이 친구의 마음을 열고 도움을 줄 수 있는 시작이 돼요." },
-            { q: "대부분의 나쁜 일은 아무 예고 없이 갑자기 일어난다.", a: "X", e: "주의 깊게 살펴보면 평소와 다른 행동이나 표정 등 미리 알 수 있는 신호들이 많이 있어요." },
-            { q: "SNS에 슬픈 글을 올리는 친구는 이제 마음이 다 풀린 것이니 걱정 안 해도 된다.", a: "X", e: "글을 올린 후에도 마음은 계속 힘들 수 있어요. 괜찮은지 한 번 더 물어봐 주는 따뜻함이 필요해요." },
-            { q: "스트레스 중에는 우리를 힘나게 하는 좋은 스트레스도 있다.", a: "O", e: "운동을 하거나 즐거운 도전을 할 때 생기는 기분 좋은 긴장감은 우리 몸과 마음을 건강하게 해 주기도 해요." },
-            { q: "우울한 마음(우울증)은 치료가 불가능하다.", a: "X", e: "우울증은 마음의 감기와 같아서, 전문가의 도움을 받으면 충분히 좋아지고 치료될 수 있어요." },
-            { q: "정신적인 아픔은 마음이 약한 사람만 겪는 것이다.", a: "X", e: "몸이 아플 수 있는 것처럼, 마음도 누구나 아플 수 있어요. 마음이 약해서 생기는 병이 아니랍니다." },
-            { q: "너무 우울할 때는 혼자서 꾹 참고 노력하면 다 해결된다.", a: "X", e: "혼자 참는 것보다 가족, 선생님, 전문가의 도움을 받을 때 훨씬 더 빠르고 안전하게 좋아질 수 있어요." },
-            { q: "학교폭력은 친구를 때리는 것만 해당한다.", a: "X", e: "말이나 문자로 상처를 주는 것, 따돌리는 것, 싫어하는 행동을 억지로 시키는 것 모두 학교폭력이에요." },
-            { q: "친구가 하기 싫어하는 행동을 강제로 시키는 것은 장난이 아니라 폭력이다.", a: "O", e: "상대방이 거절하거나 기분 나빠하는 행동을 억지로 시키는 것은 명백한 학교폭력이에요." },
-            { q: "학교폭력이 일어나는 이유는 괴롭힘을 당하는 친구에게 문제가 있기 때문이다.", a: "X", e: "폭력의 책임은 언제나 가해자에게 있어요. 어떤 이유로도 폭력은 정당화될 수 없답니다." },
-            { q: "나는 착하게 지내면 절대 학교폭력을 겪지 않을 것이다.", a: "X", e: "안타깝게도 학교폭력은 누구에게나 일어날 수 있는 일이에요. 그래서 우리 모두가 서로를 지켜주는 마음이 필요해요." },
-            { q: "게임 시간이 부족하다고 느껴지면 부모님과 대화해서 시간을 다시 정해본다.", a: "O", e: "몰래 하기보다 부모님과 상의해서 규칙을 정하는 것이 가장 건강하고 즐겁게 게임을 즐기는 방법이에요." }
-        ];
+  var canUsePaths = typeof Path2D === 'function' && typeof DOMMatrix === 'function';
+  var canDrawBitmap = (function () {
+    // this mostly supports ssr
+    if (!global.OffscreenCanvas) {
+      return false;
+    }
 
-        const middleData = [
-            { q: "자살예방 상담전화 109는 '한(1) 명의 생명도(0) 구하자(9)'라는 뜻으로 통합 운영되고 있다.", a: "O", e: "2024년부터 기존의 여러 번호를 통합하여 '109'로 24시간 상담이 가능하며, 긴박한 순간에 누구나 쉽게 기억할 수 있도록 만들어졌습니다." },
-            { q: "위기 상황에서 109 외에 정신건강 상담전화(1577-0199)나 보건복지상담센터(129)를 이용할 수 있다.", a: "O", e: "그렇습니다. 109뿐만 아니라 정신건강 전용 1577-0199, 복지 전반의 129, 청소년 상담 1388 등 다양한 유관기관이 24시간 열려 있습니다." },
-            { q: "자살에 대해 반복적으로 언급하는 사람은 실제로 자살을 시도하지 않는다.", a: "X", e: "언어적 표현은 자살을 고민하는 사람의 가장 강력한 구조요청 신호입니다. 이를 가볍게 여기는 것은 매우 위험합니다." },
-            { q: "자살 위험이 있는 친구의 비밀을 지켜주기로 약속했다면 절대 다른 사람에게 말해서는 안 된다.", a: "X", e: "생명이 달린 문제는 비밀 보장보다 안전이 우선입니다. 즉시 전문가나 보호자에게 알려 개입이 이루어지도록 해야 합니다." },
-            { q: "자살 사고(생각)는 특정한 사람만이 아닌, 누구나 경험할 수 있는 심리적 위기이다.", a: "O", e: "극심한 스트레스 상황에서는 누구나 위기를 겪을 수 있습니다. 이는 비정상적인 것이 아니며 도움을 받으면 극복 가능합니다." },
-            { q: "자살 시도 전에는 대부분 언어, 행동, 정서적 경고 신호를 보낸다.", a: "O", e: "주변을 정리하거나, 죽음에 대해 언급하거나, 감정 기복이 심해지는 등의 신호를 주의 깊게 살펴야 합니다." },
-            { q: "자살을 언급하는 사람의 주된 목적은 타인의 주의를 끌기 위함이다.", a: "X", e: "단순한 관심 끌기가 아니라, 고통을 감당할 수 없어 마지막으로 내미는 도움의 손길인 경우가 많습니다." },
-            { q: "힘들어하는 사람에게 '자살'이라는 단어를 직접 언급하며 묻는 것은 자살을 부추기는 행위이다.", a: "X", e: "오히려 직접적으로 묻는 것이 상대방에게 자신의 고통을 털어놓을 기회를 제공하고 안정감을 줄 수 있습니다." },
-            { q: "대부분의 자살은 특별한 징후 없이 갑자기 충동적으로 일어난다.", a: "X", e: "충동적인 경우도 있으나, 대개는 오랜 기간 고민하며 주변에 여러 가지 위험 신호를 보낸 뒤 발생합니다." },
-            { q: "SNS에 위험한 글을 올린 후 시간이 지났다면 이미 감정이 가라앉은 것이므로 위험하지 않다.", a: "X", e: "SNS 게시물은 당시의 심각한 위기 상태를 반영합니다. 글을 내렸거나 시간이 지났어도 반드시 안전을 확인해야 합니다." },
-            { q: "적당한 스트레스는 일의 능률을 높여주는 등 긍정적인 역할을 하기도 한다.", a: "O", e: "이를 '유스트레스(Eustress)'라고 하며, 적절한 긴장감은 성취감과 동기를 부여하는 데 도움이 됩니다." },
-            { q: "우울증은 현대 의학으로 치료가 불가능한 불치병이다.", a: "X", e: "우울증은 전문가의 상담과 약물 치료를 통해 충분히 완치될 수 있으며, 일상 복귀가 가능한 질환입니다." },
-            { q: "정신질환은 개인의 의지가 약하거나 정신력이 부족해서 생기는 병이다.", a: "X", e: "정신질환은 생물학적, 환경적, 유전적 요인 등 다양한 원인으로 발생하며, 결코 개인의 의지 탓이 아닙니다." },
-            { q: "우울증은 심리적인 문제이므로 본인의 강한 의지만 있다면 혼자서 이겨낼 수 있다.", a: "X", e: "우울증은 뇌의 호르몬 조절 등이 동반되는 질환이므로, 의지만 강조하기보다 전문가의 체계적인 치료가 필수적입니다." },
-            { q: "학교폭력은 신체적 가해 행위만을 의미한다.", a: "X", e: "언어폭력, 사이버폭력, 금품갈취, 따돌림, 강요 등 상대방에게 정신적·물질적 피해를 주는 모든 행위가 포함됩니다." },
-            { q: "본인이 하기 싫은 행동을 강제로 시키는 '강요' 행위는 학교폭력에 해당한다.", a: "O", e: "상대의 의사에 반하여 위협이나 힘으로 어떤 행위를 하게 하는 것은 심각한 인권 침해이자 학교폭력입니다." },
-            { q: "학교폭력의 원인은 피해자가 먼저 원인(행동 등)을 제공한 경우가 많다.", a: "X", e: "폭력의 정당한 사유는 세상에 존재하지 않습니다. 모든 폭력의 책임은 가해자에게 있으며 피해자 탓을 해서는 안 됩니다." },
-            { q: "나는 원만한 대인관계를 유지하므로 평생 학교폭력과 무관할 것이다.", a: "X", e: "학교폭력은 장소와 대상을 가리지 않고 누구에게나 발생할 수 있습니다. 방관하지 않고 함께 대응하는 자세가 중요합니다." },
-            { q: "부모님이 자리를 비우셨을 때는 평소 규칙보다 더 오랜 시간 게임을 해도 무방하다.", a: "X", e: "자기 조절 능력은 자기 관리의 핵심입니다. 타인의 감시 유무와 상관없이 스스로 약속을 지키는 태도가 필요합니다." },
-            { q: "게임 시간이 과도하다고 느껴지면 보호자와 상의하여 조절하는 것이 바람직하다.", a: "O", e: "중독 예방의 시작은 자신의 상태를 인정하고 주변에 도움을 청해 함께 규칙을 만들어가는 것입니다." }
-        ];
+    try {
+      var canvas = new OffscreenCanvas(1, 1);
+      var ctx = canvas.getContext('2d');
+      ctx.fillRect(0, 0, 1, 1);
+      var bitmap = canvas.transferToImageBitmap();
+      ctx.createPattern(bitmap, 'no-repeat');
+    } catch (e) {
+      return false;
+    }
 
-        function App() {
-            const [mode, setMode] = useState(null);
-            const [quizSet, setQuizSet] = useState([]);
-            const [index, setIndex] = useState(0);
-            const [score, setScore] = useState(0);
-            const [showResult, setShowResult] = useState(false);
-            const [selected, setSelected] = useState(null);
+    return true;
+  })();
 
-            const shuffle = (array) => [...array].sort(() => Math.random() - 0.5);
+  function noop() {}
 
-            const startQuiz = (m) => {
-                const data = m === "e" ? elementaryData : middleData;
-                setQuizSet(shuffle(data));
-                setMode(m);
-                setIndex(0);
-                setScore(0);
-                setShowResult(false);
-            };
+  // create a promise if it exists, otherwise, just
+  // call the function directly
+  function promise(func) {
+    var ModulePromise = module.exports.Promise;
+    var Prom = ModulePromise !== void 0 ? ModulePromise : global.Promise;
 
-            const handleAnswer = (choice) => {
-                setSelected(choice);
-                setShowResult(true);
-                if (choice === quizSet[index].a) {
-                    setScore(score + 1);
-                    confetti({
-                        particleCount: 100,
-                        spread: 70,
-                        origin: { y: 0.6 },
-                        colors: ['#4ade80', '#fbbf24', '#f472b6']
-                    });
-                }
-            };
+    if (typeof Prom === 'function') {
+      return new Prom(func);
+    }
 
-            const next = () => {
-                setShowResult(false);
-                setSelected(null);
-                if (index < quizSet.length - 1) setIndex(index + 1);
-            };
+    func(noop, noop);
 
-            const getGrowthStatus = () => {
-                if (score === quizSet.length) return { title: "만개한 꽃 정원 🌸", msg: "향기로운 꽃들이 활짝 피어났어요! 최고의 마음 정원사입니다.", color: "text-pink-600", bg: "bg-pink-50" };
-                if (score >= 10) return { title: "쑥쑥 자라는 정원 🍃", msg: "싱그러운 잎들이 쑥쑥 자라나고 있어요. 곧 예쁜 꽃이 피겠네요!", color: "text-green-600", bg: "bg-green-50" };
-                return { title: "꿈틀대는 새싹 정원 🌱", msg: "소중한 마음의 씨앗이 싹을 틔웠어요. 이제부터 무럭무럭 자랄 거예요!", color: "text-yellow-600", bg: "bg-yellow-50" };
-            };
+    return null;
+  }
 
-            if (!mode) {
-                return (
-                    <div className="min-h-screen flex items-center justify-center bg-green-200 p-6">
-                        <div className="bg-white p-10 rounded-3xl shadow-2xl text-center max-w-md w-full space-y-8 fade-in">
-                            <h1 className="text-4xl font-extrabold text-green-700">🌱 마음 정원</h1>
-                            <p className="text-gray-500 font-bold break-keep">퀴즈 씨앗을 심어 예쁜 정원을 가꿔보세요!</p>
-                            <div className="space-y-4">
-                                <button onClick={() => startQuiz("e")} className="w-full py-5 bg-green-400 hover:bg-green-500 text-white text-2xl font-bold rounded-2xl shadow-lg transition-all active:scale-95">초등학생용</button>
-                                <button onClick={() => startQuiz("m")} className="w-full py-5 bg-green-600 hover:bg-green-700 text-white text-2xl font-bold rounded-2xl shadow-lg transition-all active:scale-95">중·고등학생용</button>
-                            </div>
-                            <div className="pt-4 text-sm text-gray-400 font-bold border-t">남원위(Wee)센터</div>
-                        </div>
-                    </div>
-                );
+  var bitmapMapper = (function (skipTransform, map) {
+    // see https://github.com/catdad/canvas-confetti/issues/209
+    // creating canvases is actually pretty expensive, so we should create a
+    // 1:1 map for bitmap:canvas, so that we can animate the confetti in
+    // a performant manner, but also not store them forever so that we don't
+    // have a memory leak
+    return {
+      transform: function(bitmap) {
+        if (skipTransform) {
+          return bitmap;
+        }
+
+        if (map.has(bitmap)) {
+          return map.get(bitmap);
+        }
+
+        var canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0);
+
+        map.set(bitmap, canvas);
+
+        return canvas;
+      },
+      clear: function () {
+        map.clear();
+      }
+    };
+  })(canDrawBitmap, new Map());
+
+  var raf = (function () {
+    var TIME = Math.floor(1000 / 60);
+    var frame, cancel;
+    var frames = {};
+    var lastFrameTime = 0;
+
+    if (typeof requestAnimationFrame === 'function' && typeof cancelAnimationFrame === 'function') {
+      frame = function (cb) {
+        var id = Math.random();
+
+        frames[id] = requestAnimationFrame(function onFrame(time) {
+          if (lastFrameTime === time || lastFrameTime + TIME - 1 < time) {
+            lastFrameTime = time;
+            delete frames[id];
+
+            cb();
+          } else {
+            frames[id] = requestAnimationFrame(onFrame);
+          }
+        });
+
+        return id;
+      };
+      cancel = function (id) {
+        if (frames[id]) {
+          cancelAnimationFrame(frames[id]);
+        }
+      };
+    } else {
+      frame = function (cb) {
+        return setTimeout(cb, TIME);
+      };
+      cancel = function (timer) {
+        return clearTimeout(timer);
+      };
+    }
+
+    return { frame: frame, cancel: cancel };
+  }());
+
+  var getWorker = (function () {
+    var worker;
+    var prom;
+    var resolves = {};
+
+    function decorate(worker) {
+      function execute(options, callback) {
+        worker.postMessage({ options: options || {}, callback: callback });
+      }
+      worker.init = function initWorker(canvas) {
+        var offscreen = canvas.transferControlToOffscreen();
+        worker.postMessage({ canvas: offscreen }, [offscreen]);
+      };
+
+      worker.fire = function fireWorker(options, size, done) {
+        if (prom) {
+          execute(options, null);
+          return prom;
+        }
+
+        var id = Math.random().toString(36).slice(2);
+
+        prom = promise(function (resolve) {
+          function workerDone(msg) {
+            if (msg.data.callback !== id) {
+              return;
             }
 
-            const isEnd = index === quizSet.length - 1 && showResult;
+            delete resolves[id];
+            worker.removeEventListener('message', workerDone);
 
-            return (
-                <div className="min-h-screen flex flex-col items-center justify-center bg-green-100 p-4">
-                    <div className="bg-white p-8 rounded-3xl w-full max-w-2xl shadow-xl space-y-6 relative overflow-hidden">
-                        <div className="w-full bg-gray-200 h-3 rounded-full overflow-hidden">
-                            <div className="bg-green-500 h-full transition-all duration-500" style={{ width: `${((index + (showResult ? 1 : 0)) / quizSet.length) * 100}%` }}></div>
-                        </div>
+            prom = null;
 
-                        {!isEnd ? (
-                            <>
-                                <div className="flex justify-between items-center text-sm font-bold text-green-600">
-                                    <button onClick={() => setMode(null)} className="flex items-center gap-1 text-gray-400 hover:text-green-600 transition-colors">
-                                        🏠 처음으로
-                                    </button>
-                                    <span>{index + 1} / {quizSet.length}</span>
-                                </div>
-                                <div className="py-8">
-                                    <h2 className="text-2xl font-extrabold text-gray-800 text-center break-keep leading-snug">
-                                        {quizSet[index].q}
-                                    </h2>
-                                </div>
-                                {!showResult ? (
-                                    <div className="grid grid-cols-2 gap-6">
-                                        <button onClick={() => handleAnswer("O")} className="py-10 bg-blue-50 text-blue-600 border-4 border-blue-200 rounded-3xl text-6xl hover:bg-blue-100 transition-all active:scale-95">O</button>
-                                        <button onClick={() => handleAnswer("X")} className="py-10 bg-red-50 text-red-600 border-4 border-red-200 rounded-3xl text-6xl hover:bg-red-100 transition-all active:scale-95">X</button>
-                                    </div>
-                                ) : (
-                                    <div className="space-y-6 fade-in">
-                                        <div className={`text-center py-3 px-4 rounded-xl font-black text-xl ${selected === quizSet[index].a ? "bg-blue-100 text-blue-700" : "bg-orange-100 text-orange-700"}`}>
-                                            {selected === quizSet[index].a ? "정답이에요! 🌼" : "괜찮아요! 다음 문제에서 맞히면 돼요 🌼"}
-                                        </div>
-                                        <div className="bg-gray-50 p-6 rounded-2xl border-l-8 border-green-400">
-                                            <p className="text-gray-700 leading-relaxed break-keep font-medium">{quizSet[index].e}</p>
-                                        </div>
-                                        <button onClick={next} className="w-full py-5 bg-green-500 text-white text-xl font-bold rounded-2xl hover:bg-green-600 shadow-md">다음 문제 ➔</button>
-                                    </div>
-                                )}
-                            </>
-                        ) : (
-                            <div className="space-y-8 fade-in text-center">
-                                <div className={`py-6 rounded-3xl ${getGrowthStatus().bg}`}>
-                                    <h3 className={`text-3xl font-black mb-2 ${getGrowthStatus().color}`}>{getGrowthStatus().title}</h3>
-                                    <p className="text-xl font-bold text-gray-700 break-keep px-4">{getGrowthStatus().msg}</p>
-                                </div>
-                                <div className="bg-yellow-50 p-6 rounded-3xl border-2 border-yellow-200 inline-block px-12">
-                                    <p className="text-gray-500 font-bold mb-1">수확한 퀴즈 씨앗</p>
-                                    <span className="text-4xl font-black text-yellow-700">{score}</span>
-                                    <span className="text-xl font-bold text-yellow-600"> / {quizSet.length}</span>
-                                </div>
-                                <div className="pt-8 border-t space-y-2">
-                                    <p className="text-gray-400 font-bold">도움이 필요할 땐 언제나 우리 곁에</p>
-                                    <p className="text-2xl font-black text-green-700">남원위(Wee)센터 063-635-8530</p>
-                                    <div className="text-xs text-gray-400 mt-2">
-                                        24시간 상담: 자살예방(109), 청소년전화(1388), 정신건강(1577-0199)
-                                    </div>
-                                </div>
-                                <button onClick={() => setMode(null)} className="w-full py-4 bg-gray-200 text-gray-600 font-bold rounded-2xl hover:bg-gray-300">처음으로 돌아가기</button>
-                            </div>
-                        )}
-                        {!isEnd && (
-                            <div className="text-center pt-4 opacity-50 flex flex-col gap-2">
-                                <p className="text-xs font-bold text-gray-500">남원위(Wee)센터 063-635-8530</p>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            );
+            bitmapMapper.clear();
+
+            done();
+            resolve();
+          }
+
+          worker.addEventListener('message', workerDone);
+          execute(options, id);
+
+          resolves[id] = workerDone.bind(null, { data: { callback: id }});
+        });
+
+        return prom;
+      };
+
+      worker.reset = function resetWorker() {
+        worker.postMessage({ reset: true });
+
+        for (var id in resolves) {
+          resolves[id]();
+          delete resolves[id];
         }
-        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-    </script>
+      };
+    }
+
+    return function () {
+      if (worker) {
+        return worker;
+      }
+
+      if (!isWorker && canUseWorker) {
+        var code = [
+          'var CONFETTI, SIZE = {}, module = {};',
+          '(' + main.toString() + ')(this, module, true, SIZE);',
+          'onmessage = function(msg) {',
+          '  if (msg.data.options) {',
+          '    CONFETTI(msg.data.options).then(function () {',
+          '      if (msg.data.callback) {',
+          '        postMessage({ callback: msg.data.callback });',
+          '      }',
+          '    });',
+          '  } else if (msg.data.reset) {',
+          '    CONFETTI && CONFETTI.reset();',
+          '  } else if (msg.data.resize) {',
+          '    SIZE.width = msg.data.resize.width;',
+          '    SIZE.height = msg.data.resize.height;',
+          '  } else if (msg.data.canvas) {',
+          '    SIZE.width = msg.data.canvas.width;',
+          '    SIZE.height = msg.data.canvas.height;',
+          '    CONFETTI = module.exports.create(msg.data.canvas);',
+          '  }',
+          '}',
+        ].join('\n');
+        try {
+          worker = new Worker(URL.createObjectURL(new Blob([code])));
+        } catch (e) {
+          // eslint-disable-next-line no-console
+          typeof console !== 'undefined' && typeof console.warn === 'function' ? console.warn('🎊 Could not load worker', e) : null;
+
+          return null;
+        }
+
+        decorate(worker);
+      }
+
+      return worker;
+    };
+  })();
+
+  var defaults = {
+    particleCount: 50,
+    angle: 90,
+    spread: 45,
+    startVelocity: 45,
+    decay: 0.9,
+    gravity: 1,
+    drift: 0,
+    ticks: 200,
+    x: 0.5,
+    y: 0.5,
+    shapes: ['square', 'circle'],
+    zIndex: 100,
+    colors: [
+      '#26ccff',
+      '#a25afd',
+      '#ff5e7e',
+      '#88ff5a',
+      '#fcff42',
+      '#ffa62d',
+      '#ff36ff'
+    ],
+    // probably should be true, but back-compat
+    disableForReducedMotion: false,
+    scalar: 1
+  };
+
+  function convert(val, transform) {
+    return transform ? transform(val) : val;
+  }
+
+  function isOk(val) {
+    return !(val === null || val === undefined);
+  }
+
+  function prop(options, name, transform) {
+    return convert(
+      options && isOk(options[name]) ? options[name] : defaults[name],
+      transform
+    );
+  }
+
+  function onlyPositiveInt(number){
+    return number < 0 ? 0 : Math.floor(number);
+  }
+
+  function randomInt(min, max) {
+    // [min, max)
+    return Math.floor(Math.random() * (max - min)) + min;
+  }
+
+  function toDecimal(str) {
+    return parseInt(str, 16);
+  }
+
+  function colorsToRgb(colors) {
+    return colors.map(hexToRgb);
+  }
+
+  function hexToRgb(str) {
+    var val = String(str).replace(/[^0-9a-f]/gi, '');
+
+    if (val.length < 6) {
+        val = val[0]+val[0]+val[1]+val[1]+val[2]+val[2];
+    }
+
+    return {
+      r: toDecimal(val.substring(0,2)),
+      g: toDecimal(val.substring(2,4)),
+      b: toDecimal(val.substring(4,6))
+    };
+  }
+
+  function getOrigin(options) {
+    var origin = prop(options, 'origin', Object);
+    origin.x = prop(origin, 'x', Number);
+    origin.y = prop(origin, 'y', Number);
+
+    return origin;
+  }
+
+  function setCanvasWindowSize(canvas) {
+    canvas.width = document.documentElement.clientWidth;
+    canvas.height = document.documentElement.clientHeight;
+  }
+
+  function setCanvasRectSize(canvas) {
+    var rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+  }
+
+  function getCanvas(zIndex) {
+    var canvas = document.createElement('canvas');
+
+    canvas.style.position = 'fixed';
+    canvas.style.top = '0px';
+    canvas.style.left = '0px';
+    canvas.style.pointerEvents = 'none';
+    canvas.style.zIndex = zIndex;
+
+    return canvas;
+  }
+
+  function ellipse(context, x, y, radiusX, radiusY, rotation, startAngle, endAngle, antiClockwise) {
+    context.save();
+    context.translate(x, y);
+    context.rotate(rotation);
+    context.scale(radiusX, radiusY);
+    context.arc(0, 0, 1, startAngle, endAngle, antiClockwise);
+    context.restore();
+  }
+
+  function randomPhysics(opts) {
+    var radAngle = opts.angle * (Math.PI / 180);
+    var radSpread = opts.spread * (Math.PI / 180);
+
+    return {
+      x: opts.x,
+      y: opts.y,
+      wobble: Math.random() * 10,
+      wobbleSpeed: Math.min(0.11, Math.random() * 0.1 + 0.05),
+      velocity: (opts.startVelocity * 0.5) + (Math.random() * opts.startVelocity),
+      angle2D: -radAngle + ((0.5 * radSpread) - (Math.random() * radSpread)),
+      tiltAngle: (Math.random() * (0.75 - 0.25) + 0.25) * Math.PI,
+      color: opts.color,
+      shape: opts.shape,
+      tick: 0,
+      totalTicks: opts.ticks,
+      decay: opts.decay,
+      drift: opts.drift,
+      random: Math.random() + 2,
+      tiltSin: 0,
+      tiltCos: 0,
+      wobbleX: 0,
+      wobbleY: 0,
+      gravity: opts.gravity * 3,
+      ovalScalar: 0.6,
+      scalar: opts.scalar,
+      flat: opts.flat
+    };
+  }
+
+  function updateFetti(context, fetti) {
+    fetti.x += Math.cos(fetti.angle2D) * fetti.velocity + fetti.drift;
+    fetti.y += Math.sin(fetti.angle2D) * fetti.velocity + fetti.gravity;
+    fetti.velocity *= fetti.decay;
+
+    if (fetti.flat) {
+      fetti.wobble = 0;
+      fetti.wobbleX = fetti.x + (10 * fetti.scalar);
+      fetti.wobbleY = fetti.y + (10 * fetti.scalar);
+
+      fetti.tiltSin = 0;
+      fetti.tiltCos = 0;
+      fetti.random = 1;
+    } else {
+      fetti.wobble += fetti.wobbleSpeed;
+      fetti.wobbleX = fetti.x + ((10 * fetti.scalar) * Math.cos(fetti.wobble));
+      fetti.wobbleY = fetti.y + ((10 * fetti.scalar) * Math.sin(fetti.wobble));
+
+      fetti.tiltAngle += 0.1;
+      fetti.tiltSin = Math.sin(fetti.tiltAngle);
+      fetti.tiltCos = Math.cos(fetti.tiltAngle);
+      fetti.random = Math.random() + 2;
+    }
+
+    var progress = (fetti.tick++) / fetti.totalTicks;
+
+    var x1 = fetti.x + (fetti.random * fetti.tiltCos);
+    var y1 = fetti.y + (fetti.random * fetti.tiltSin);
+    var x2 = fetti.wobbleX + (fetti.random * fetti.tiltCos);
+    var y2 = fetti.wobbleY + (fetti.random * fetti.tiltSin);
+
+    context.fillStyle = 'rgba(' + fetti.color.r + ', ' + fetti.color.g + ', ' + fetti.color.b + ', ' + (1 - progress) + ')';
+
+    context.beginPath();
+
+    if (canUsePaths && fetti.shape.type === 'path' && typeof fetti.shape.path === 'string' && Array.isArray(fetti.shape.matrix)) {
+      context.fill(transformPath2D(
+        fetti.shape.path,
+        fetti.shape.matrix,
+        fetti.x,
+        fetti.y,
+        Math.abs(x2 - x1) * 0.1,
+        Math.abs(y2 - y1) * 0.1,
+        Math.PI / 10 * fetti.wobble
+      ));
+    } else if (fetti.shape.type === 'bitmap') {
+      var rotation = Math.PI / 10 * fetti.wobble;
+      var scaleX = Math.abs(x2 - x1) * 0.1;
+      var scaleY = Math.abs(y2 - y1) * 0.1;
+      var width = fetti.shape.bitmap.width * fetti.scalar;
+      var height = fetti.shape.bitmap.height * fetti.scalar;
+
+      var matrix = new DOMMatrix([
+        Math.cos(rotation) * scaleX,
+        Math.sin(rotation) * scaleX,
+        -Math.sin(rotation) * scaleY,
+        Math.cos(rotation) * scaleY,
+        fetti.x,
+        fetti.y
+      ]);
+
+      // apply the transform matrix from the confetti shape
+      matrix.multiplySelf(new DOMMatrix(fetti.shape.matrix));
+
+      var pattern = context.createPattern(bitmapMapper.transform(fetti.shape.bitmap), 'no-repeat');
+      pattern.setTransform(matrix);
+
+      context.globalAlpha = (1 - progress);
+      context.fillStyle = pattern;
+      context.fillRect(
+        fetti.x - (width / 2),
+        fetti.y - (height / 2),
+        width,
+        height
+      );
+      context.globalAlpha = 1;
+    } else if (fetti.shape === 'circle') {
+      context.ellipse ?
+        context.ellipse(fetti.x, fetti.y, Math.abs(x2 - x1) * fetti.ovalScalar, Math.abs(y2 - y1) * fetti.ovalScalar, Math.PI / 10 * fetti.wobble, 0, 2 * Math.PI) :
+        ellipse(context, fetti.x, fetti.y, Math.abs(x2 - x1) * fetti.ovalScalar, Math.abs(y2 - y1) * fetti.ovalScalar, Math.PI / 10 * fetti.wobble, 0, 2 * Math.PI);
+    } else if (fetti.shape === 'star') {
+      var rot = Math.PI / 2 * 3;
+      var innerRadius = 4 * fetti.scalar;
+      var outerRadius = 8 * fetti.scalar;
+      var x = fetti.x;
+      var y = fetti.y;
+      var spikes = 5;
+      var step = Math.PI / spikes;
+
+      while (spikes--) {
+        x = fetti.x + Math.cos(rot) * outerRadius;
+        y = fetti.y + Math.sin(rot) * outerRadius;
+        context.lineTo(x, y);
+        rot += step;
+
+        x = fetti.x + Math.cos(rot) * innerRadius;
+        y = fetti.y + Math.sin(rot) * innerRadius;
+        context.lineTo(x, y);
+        rot += step;
+      }
+    } else {
+      context.moveTo(Math.floor(fetti.x), Math.floor(fetti.y));
+      context.lineTo(Math.floor(fetti.wobbleX), Math.floor(y1));
+      context.lineTo(Math.floor(x2), Math.floor(y2));
+      context.lineTo(Math.floor(x1), Math.floor(fetti.wobbleY));
+    }
+
+    context.closePath();
+    context.fill();
+
+    return fetti.tick < fetti.totalTicks;
+  }
+
+  function animate(canvas, fettis, resizer, size, done) {
+    var animatingFettis = fettis.slice();
+    var context = canvas.getContext('2d');
+    var animationFrame;
+    var destroy;
+
+    var prom = promise(function (resolve) {
+      function onDone() {
+        animationFrame = destroy = null;
+
+        context.clearRect(0, 0, size.width, size.height);
+        bitmapMapper.clear();
+
+        done();
+        resolve();
+      }
+
+      function update() {
+        if (isWorker && !(size.width === workerSize.width && size.height === workerSize.height)) {
+          size.width = canvas.width = workerSize.width;
+          size.height = canvas.height = workerSize.height;
+        }
+
+        if (!size.width && !size.height) {
+          resizer(canvas);
+          size.width = canvas.width;
+          size.height = canvas.height;
+        }
+
+        context.clearRect(0, 0, size.width, size.height);
+
+        animatingFettis = animatingFettis.filter(function (fetti) {
+          return updateFetti(context, fetti);
+        });
+
+        if (animatingFettis.length) {
+          animationFrame = raf.frame(update);
+        } else {
+          onDone();
+        }
+      }
+
+      animationFrame = raf.frame(update);
+      destroy = onDone;
+    });
+
+    return {
+      addFettis: function (fettis) {
+        animatingFettis = animatingFettis.concat(fettis);
+
+        return prom;
+      },
+      canvas: canvas,
+      promise: prom,
+      reset: function () {
+        if (animationFrame) {
+          raf.cancel(animationFrame);
+        }
+
+        if (destroy) {
+          destroy();
+        }
+      }
+    };
+  }
+
+  function confettiCannon(canvas, globalOpts) {
+    var isLibCanvas = !canvas;
+    var allowResize = !!prop(globalOpts || {}, 'resize');
+    var hasResizeEventRegistered = false;
+    var globalDisableForReducedMotion = prop(globalOpts, 'disableForReducedMotion', Boolean);
+    var shouldUseWorker = canUseWorker && !!prop(globalOpts || {}, 'useWorker');
+    var worker = shouldUseWorker ? getWorker() : null;
+    var resizer = isLibCanvas ? setCanvasWindowSize : setCanvasRectSize;
+    var initialized = (canvas && worker) ? !!canvas.__confetti_initialized : false;
+    var preferLessMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion)').matches;
+    var animationObj;
+
+    function fireLocal(options, size, done) {
+      var particleCount = prop(options, 'particleCount', onlyPositiveInt);
+      var angle = prop(options, 'angle', Number);
+      var spread = prop(options, 'spread', Number);
+      var startVelocity = prop(options, 'startVelocity', Number);
+      var decay = prop(options, 'decay', Number);
+      var gravity = prop(options, 'gravity', Number);
+      var drift = prop(options, 'drift', Number);
+      var colors = prop(options, 'colors', colorsToRgb);
+      var ticks = prop(options, 'ticks', Number);
+      var shapes = prop(options, 'shapes');
+      var scalar = prop(options, 'scalar');
+      var flat = !!prop(options, 'flat');
+      var origin = getOrigin(options);
+
+      var temp = particleCount;
+      var fettis = [];
+
+      var startX = canvas.width * origin.x;
+      var startY = canvas.height * origin.y;
+
+      while (temp--) {
+        fettis.push(
+          randomPhysics({
+            x: startX,
+            y: startY,
+            angle: angle,
+            spread: spread,
+            startVelocity: startVelocity,
+            color: colors[temp % colors.length],
+            shape: shapes[randomInt(0, shapes.length)],
+            ticks: ticks,
+            decay: decay,
+            gravity: gravity,
+            drift: drift,
+            scalar: scalar,
+            flat: flat
+          })
+        );
+      }
+
+      // if we have a previous canvas already animating,
+      // add to it
+      if (animationObj) {
+        return animationObj.addFettis(fettis);
+      }
+
+      animationObj = animate(canvas, fettis, resizer, size , done);
+
+      return animationObj.promise;
+    }
+
+    function fire(options) {
+      var disableForReducedMotion = globalDisableForReducedMotion || prop(options, 'disableForReducedMotion', Boolean);
+      var zIndex = prop(options, 'zIndex', Number);
+
+      if (disableForReducedMotion && preferLessMotion) {
+        return promise(function (resolve) {
+          resolve();
+        });
+      }
+
+      if (isLibCanvas && animationObj) {
+        // use existing canvas from in-progress animation
+        canvas = animationObj.canvas;
+      } else if (isLibCanvas && !canvas) {
+        // create and initialize a new canvas
+        canvas = getCanvas(zIndex);
+        document.body.appendChild(canvas);
+      }
+
+      if (allowResize && !initialized) {
+        // initialize the size of a user-supplied canvas
+        resizer(canvas);
+      }
+
+      var size = {
+        width: canvas.width,
+        height: canvas.height
+      };
+
+      if (worker && !initialized) {
+        worker.init(canvas);
+      }
+
+      initialized = true;
+
+      if (worker) {
+        canvas.__confetti_initialized = true;
+      }
+
+      function onResize() {
+        if (worker) {
+          // TODO this really shouldn't be immediate, because it is expensive
+          var obj = {
+            getBoundingClientRect: function () {
+              if (!isLibCanvas) {
+                return canvas.getBoundingClientRect();
+              }
+            }
+          };
+
+          resizer(obj);
+
+          worker.postMessage({
+            resize: {
+              width: obj.width,
+              height: obj.height
+            }
+          });
+          return;
+        }
+
+        // don't actually query the size here, since this
+        // can execute frequently and rapidly
+        size.width = size.height = null;
+      }
+
+      function done() {
+        animationObj = null;
+
+        if (allowResize) {
+          hasResizeEventRegistered = false;
+          global.removeEventListener('resize', onResize);
+        }
+
+        if (isLibCanvas && canvas) {
+          if (document.body.contains(canvas)) {
+            document.body.removeChild(canvas);
+          }
+          canvas = null;
+          initialized = false;
+        }
+      }
+
+      if (allowResize && !hasResizeEventRegistered) {
+        hasResizeEventRegistered = true;
+        global.addEventListener('resize', onResize, false);
+      }
+
+      if (worker) {
+        return worker.fire(options, size, done);
+      }
+
+      return fireLocal(options, size, done);
+    }
+
+    fire.reset = function () {
+      if (worker) {
+        worker.reset();
+      }
+
+      if (animationObj) {
+        animationObj.reset();
+      }
+    };
+
+    return fire;
+  }
+
+  // Make default export lazy to defer worker creation until called.
+  var defaultFire;
+  function getDefaultFire() {
+    if (!defaultFire) {
+      defaultFire = confettiCannon(null, { useWorker: true, resize: true });
+    }
+    return defaultFire;
+  }
+
+  function transformPath2D(pathString, pathMatrix, x, y, scaleX, scaleY, rotation) {
+    var path2d = new Path2D(pathString);
+
+    var t1 = new Path2D();
+    t1.addPath(path2d, new DOMMatrix(pathMatrix));
+
+    var t2 = new Path2D();
+    // see https://developer.mozilla.org/en-US/docs/Web/API/DOMMatrix/DOMMatrix
+    t2.addPath(t1, new DOMMatrix([
+      Math.cos(rotation) * scaleX,
+      Math.sin(rotation) * scaleX,
+      -Math.sin(rotation) * scaleY,
+      Math.cos(rotation) * scaleY,
+      x,
+      y
+    ]));
+
+    return t2;
+  }
+
+  function shapeFromPath(pathData) {
+    if (!canUsePaths) {
+      throw new Error('path confetti are not supported in this browser');
+    }
+
+    var path, matrix;
+
+    if (typeof pathData === 'string') {
+      path = pathData;
+    } else {
+      path = pathData.path;
+      matrix = pathData.matrix;
+    }
+
+    var path2d = new Path2D(path);
+    var tempCanvas = document.createElement('canvas');
+    var tempCtx = tempCanvas.getContext('2d');
+
+    if (!matrix) {
+      // attempt to figure out the width of the path, up to 1000x1000
+      var maxSize = 1000;
+      var minX = maxSize;
+      var minY = maxSize;
+      var maxX = 0;
+      var maxY = 0;
+      var width, height;
+
+      // do some line skipping... this is faster than checking
+      // every pixel and will be mostly still correct
+      for (var x = 0; x < maxSize; x += 2) {
+        for (var y = 0; y < maxSize; y += 2) {
+          if (tempCtx.isPointInPath(path2d, x, y, 'nonzero')) {
+            minX = Math.min(minX, x);
+            minY = Math.min(minY, y);
+            maxX = Math.max(maxX, x);
+            maxY = Math.max(maxY, y);
+          }
+        }
+      }
+
+      width = maxX - minX;
+      height = maxY - minY;
+
+      var maxDesiredSize = 10;
+      var scale = Math.min(maxDesiredSize/width, maxDesiredSize/height);
+
+      matrix = [
+        scale, 0, 0, scale,
+        -Math.round((width/2) + minX) * scale,
+        -Math.round((height/2) + minY) * scale
+      ];
+    }
+
+    return {
+      type: 'path',
+      path: path,
+      matrix: matrix
+    };
+  }
+
+  function shapeFromText(textData) {
+    var text,
+        scalar = 1,
+        color = '#000000',
+        // see https://nolanlawson.com/2022/04/08/the-struggle-of-using-native-emoji-on-the-web/
+        fontFamily = '"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "EmojiOne Color", "Android Emoji", "Twemoji Mozilla", "system emoji", sans-serif';
+
+    if (typeof textData === 'string') {
+      text = textData;
+    } else {
+      text = textData.text;
+      scalar = 'scalar' in textData ? textData.scalar : scalar;
+      fontFamily = 'fontFamily' in textData ? textData.fontFamily : fontFamily;
+      color = 'color' in textData ? textData.color : color;
+    }
+
+    // all other confetti are 10 pixels,
+    // so this pixel size is the de-facto 100% scale confetti
+    var fontSize = 10 * scalar;
+    var font = '' + fontSize + 'px ' + fontFamily;
+
+    var canvas = new OffscreenCanvas(fontSize, fontSize);
+    var ctx = canvas.getContext('2d');
+
+    ctx.font = font;
+    var size = ctx.measureText(text);
+    var width = Math.ceil(size.actualBoundingBoxRight + size.actualBoundingBoxLeft);
+    var height = Math.ceil(size.actualBoundingBoxAscent + size.actualBoundingBoxDescent);
+
+    var padding = 2;
+    var x = size.actualBoundingBoxLeft + padding;
+    var y = size.actualBoundingBoxAscent + padding;
+    width += padding + padding;
+    height += padding + padding;
+
+    canvas = new OffscreenCanvas(width, height);
+    ctx = canvas.getContext('2d');
+    ctx.font = font;
+    ctx.fillStyle = color;
+
+    ctx.fillText(text, x, y);
+
+    var scale = 1 / scalar;
+
+    return {
+      type: 'bitmap',
+      // TODO these probably need to be transfered for workers
+      bitmap: canvas.transferToImageBitmap(),
+      matrix: [scale, 0, 0, scale, -width * scale / 2, -height * scale / 2]
+    };
+  }
+
+  module.exports = function() {
+    return getDefaultFire().apply(this, arguments);
+  };
+  module.exports.reset = function() {
+    getDefaultFire().reset();
+  };
+  module.exports.create = confettiCannon;
+  module.exports.shapeFromPath = shapeFromPath;
+  module.exports.shapeFromText = shapeFromText;
+}((function () {
+  if (typeof window !== 'undefined') {
+    return window;
+  }
+
+  if (typeof self !== 'undefined') {
+    return self;
+  }
+
+  return this || {};
+})(), module, false));
+
+// end source content
+
+  window.confetti = module.exports;
+}(window, {}));
+
+
+const elementaryData = [
+  { q: "도움이 필요할 때 24시간 전화할 수 있는 번호는 109이다.", a: "O", e: "109는 '1명의 생명도 자살 없이(0) 구하자(9)'라는 뜻이에요. 24시간 언제든 여러분의 이야기를 들어줄 준비가 되어 있답니다." },
+  { q: "마음이 힘들 때 109 외에도 1388(청소년전화)이나 129(보건복지상담)를 통해서도 도움을 받을 수 있다.", a: "O", e: "맞아요! 109뿐만 아니라 청소년을 위한 1388, 보건복지 도움을 주는 129 등 다양한 곳에서 여러분을 기다리고 있어요." },
+  { q: "죽고 싶다는 말을 자주 하는 사람은 실제로 행동하지 않을 것이다.", a: "X", e: "죽고 싶다는 말은 도와달라는 아주 중요한 신호예요. 절대 가볍게 넘기지 말고 어른들에게 알려야 해요." },
+  { q: "친구가 비밀이라고 해도, 친구의 안전을 위해서라면 선생님께 말씀드리는 것이 좋다.", a: "O", e: "친구의 생명을 지키는 일은 비밀을 지키는 것보다 훨씬 중요해요. 혼자 고민하지 말고 믿을 수 있는 어른에게 꼭 말해요." },
+  { q: "누구나 살면서 가끔은 아주 힘든 마음을 가질 수 있다.", a: "O", e: "힘든 마음은 누구나 겪을 수 있는 자연스러운 일이에요. 하지만 그때는 꼭 도움을 받아야 해요." },
+  { q: "마음이 아주 힘든 사람은 힘든 티를 미리 내기도 한다.", a: "O", e: "말투가 변하거나, 소중한 물건을 나눠주는 등 위험한 신호를 미리 보내기도 해요." },
+  { q: "자살하고 싶어 하는 사람은 미리 신호를 보낸다.", a: "O", e: "갑자기 주변을 정리하거나 평소와 다른 모습을 보인다면, 그것은 도와달라는 마음의 신호일 수 있어요." },
+  { q: "죽고 싶다고 말하는 사람은 그저 관심받고 싶어서 그러는 것이다.", a: "X", e: "관심을 끌려는 것이 아니라, 지금 너무 힘들어서 어찌할 바를 모르는 상태인 거예요. 진심 어린 관심이 필요해요." },
+  { q: "힘들어하는 친구에게 '진짜 죽을 건 아니지?'라고 직접 묻는 것은 위험하다.", a: "X", e: "오히려 조심스럽고 직접적으로 물어보는 것이 친구의 마음을 열고 도움을 줄 수 있는 시작이 돼요." },
+  { q: "대부분의 나쁜 일은 아무 예고 없이 갑자기 일어난다.", a: "X", e: "주의 깊게 살펴보면 평소와 다른 행동이나 표정 등 미리 알 수 있는 신호들이 많이 있어요." },
+  { q: "SNS에 슬픈 글을 올리는 친구는 이제 마음이 다 풀린 것이니 걱정 안 해도 된다.", a: "X", e: "글을 올린 후에도 마음은 계속 힘들 수 있어요. 괜찮은지 한 번 더 물어봐 주는 따뜻함이 필요해요." },
+  { q: "스트레스 중에는 우리를 힘나게 하는 좋은 스트레스도 있다.", a: "O", e: "운동을 하거나 즐거운 도전을 할 때 생기는 기분 좋은 긴장감은 우리 몸과 마음을 건강하게 해 주기도 해요." },
+  { q: "우울한 마음(우울증)은 치료가 불가능하다.", a: "X", e: "우울증은 마음의 감기와 같아서, 전문가의 도움을 받으면 충분히 좋아지고 치료될 수 있어요." },
+  { q: "정신적인 아픔은 마음이 약한 사람만 겪는 것이다.", a: "X", e: "몸이 아플 수 있는 것처럼, 마음도 누구나 아플 수 있어요. 마음이 약해서 생기는 병이 아니랍니다." },
+  { q: "너무 우울할 때는 혼자서 꾹 참고 노력하면 다 해결된다.", a: "X", e: "혼자 참는 것보다 가족, 선생님, 전문가의 도움을 받을 때 훨씬 더 빠르고 안전하게 좋아질 수 있어요." },
+  { q: "학교폭력은 친구를 때리는 것만 해당한다.", a: "X", e: "말이나 문자로 상처를 주는 것, 따돌리는 것, 싫어하는 행동을 억지로 시키는 것 모두 학교폭력이에요." },
+  { q: "친구가 하기 싫어하는 행동을 강제로 시키는 것은 장난이 아니라 폭력이다.", a: "O", e: "상대방이 거절하거나 기분 나빠하는 행동을 억지로 시키는 것은 명백한 학교폭력이에요." },
+  { q: "학교폭력이 일어나는 이유는 괴롭힘을 당하는 친구에게 문제가 있기 때문이다.", a: "X", e: "폭력의 책임은 언제나 가해자에게 있어요. 어떤 이유로도 폭력은 정당화될 수 없답니다." },
+  { q: "나는 착하게 지내면 절대 학교폭력을 겪지 않을 것이다.", a: "X", e: "안타깝게도 학교폭력은 누구에게나 일어날 수 있는 일이에요. 그래서 우리 모두가 서로를 지켜주는 마음이 필요해요." },
+  { q: "게임 시간이 부족하다고 느껴지면 부모님과 대화해서 시간을 다시 정해본다.", a: "O", e: "몰래 하기보다 부모님과 상의해서 규칙을 정하는 것이 가장 건강하고 즐겁게 게임을 즐기는 방법이에요." }
+];
+
+const middleData = [
+  { q: "자살예방 상담전화 109는 '한(1) 명의 생명도(0) 구하자(9)'라는 뜻으로 통합 운영되고 있다.", a: "O", e: "2024년부터 기존의 여러 번호를 통합하여 '109'로 24시간 상담이 가능하며, 긴박한 순간에 누구나 쉽게 기억할 수 있도록 만들어졌습니다." },
+  { q: "위기 상황에서 109 외에 정신건강 상담전화(1577-0199)나 보건복지상담센터(129)를 이용할 수 있다.", a: "O", e: "그렇습니다. 109뿐만 아니라 정신건강 전용 1577-0199, 복지 전반의 129, 청소년 상담 1388 등 다양한 유관기관이 24시간 열려 있습니다." },
+  { q: "자살에 대해 반복적으로 언급하는 사람은 실제로 자살을 시도하지 않는다.", a: "X", e: "언어적 표현은 자살을 고민하는 사람의 가장 강력한 구조요청 신호입니다. 이를 가볍게 여기는 것은 매우 위험합니다." },
+  { q: "자살 위험이 있는 친구의 비밀을 지켜주기로 약속했다면 절대 다른 사람에게 말해서는 안 된다.", a: "X", e: "생명이 달린 문제는 비밀 보장보다 안전이 우선입니다. 즉시 전문가나 보호자에게 알려 개입이 이루어지도록 해야 합니다." },
+  { q: "자살 사고(생각)는 특정한 사람만이 아닌, 누구나 경험할 수 있는 심리적 위기이다.", a: "O", e: "극심한 스트레스 상황에서는 누구나 위기를 겪을 수 있습니다. 이는 비정상적인 것이 아니며 도움을 받으면 극복 가능합니다." },
+  { q: "자살 시도 전에는 대부분 언어, 행동, 정서적 경고 신호를 보낸다.", a: "O", e: "주변을 정리하거나, 죽음에 대해 언급하거나, 감정 기복이 심해지는 등의 신호를 주의 깊게 살펴야 합니다." },
+  { q: "자살을 언급하는 사람의 주된 목적은 타인의 주의를 끌기 위함이다.", a: "X", e: "단순한 관심 끌기가 아니라, 고통을 감당할 수 없어 마지막으로 내미는 도움의 손길인 경우가 많습니다." },
+  { q: "힘들어하는 사람에게 '자살'이라는 단어를 직접 언급하며 묻는 것은 자살을 부추기는 행위이다.", a: "X", e: "오히려 직접적으로 묻는 것이 상대방에게 자신의 고통을 털어놓을 기회를 제공하고 안정감을 줄 수 있습니다." },
+  { q: "대부분의 자살은 특별한 징후 없이 갑자기 충동적으로 일어난다.", a: "X", e: "충동적인 경우도 있으나, 대개는 오랜 기간 고민하며 주변에 여러 가지 위험 신호를 보낸 뒤 발생합니다." },
+  { q: "SNS에 위험한 글을 올린 후 시간이 지났다면 이미 감정이 가라앉은 것이므로 위험하지 않다.", a: "X", e: "SNS 게시물은 당시의 심각한 위기 상태를 반영합니다. 글을 내렸거나 시간이 지났어도 반드시 안전을 확인해야 합니다." },
+  { q: "적당한 스트레스는 일의 능률을 높여주는 등 긍정적인 역할을 하기도 한다.", a: "O", e: "이를 '유스트레스(Eustress)'라고 하며, 적절한 긴장감은 성취감과 동기를 부여하는 데 도움이 됩니다." },
+  { q: "우울증은 현대 의학으로 치료가 불가능한 불치병이다.", a: "X", e: "우울증은 전문가의 상담과 약물 치료를 통해 충분히 완치될 수 있으며, 일상 복귀가 가능한 질환입니다." },
+  { q: "정신질환은 개인의 의지가 약하거나 정신력이 부족해서 생기는 병이다.", a: "X", e: "정신질환은 생물학적, 환경적, 유전적 요인 등 다양한 원인으로 발생하며, 결코 개인의 의지 탓이 아닙니다." },
+  { q: "우울증은 심리적인 문제이므로 본인의 강한 의지만 있다면 혼자서 이겨낼 수 있다.", a: "X", e: "우울증은 뇌의 호르몬 조절 등이 동반되는 질환이므로, 의지만 강조하기보다 전문가의 체계적인 치료가 필수적입니다." },
+  { q: "학교폭력은 신체적 가해 행위만을 의미한다.", a: "X", e: "언어폭력, 사이버폭력, 금품갈취, 따돌림, 강요 등 상대방에게 정신적·물질적 피해를 주는 모든 행위가 포함됩니다." },
+  { q: "본인이 하기 싫은 행동을 강제로 시키는 '강요' 행위는 학교폭력에 해당한다.", a: "O", e: "상대의 의사에 반하여 위협이나 힘으로 어떤 행위를 하게 하는 것은 심각한 인권 침해이자 학교폭력입니다." },
+  { q: "학교폭력의 원인은 피해자가 먼저 원인(행동 등)을 제공한 경우가 많다.", a: "X", e: "폭력의 정당한 사유는 세상에 존재하지 않습니다. 모든 폭력의 책임은 가해자에게 있으며 피해자 탓을 해서는 안 됩니다." },
+  { q: "나는 원만한 대인관계를 유지하므로 평생 학교폭력과 무관할 것이다.", a: "X", e: "학교폭력은 장소와 대상을 가리지 않고 누구에게나 발생할 수 있습니다. 방관하지 않고 함께 대응하는 자세가 중요합니다." },
+  { q: "부모님이 자리를 비우셨을 때는 평소 규칙보다 더 오랜 시간 게임을 해도 무방하다.", a: "X", e: "자기 조절 능력은 자기 관리의 핵심입니다. 타인의 감시 유무와 상관없이 스스로 약속을 지키는 태도가 필요합니다." },
+  { q: "게임 시간이 과도하다고 느껴지면 보호자와 상의하여 조절하는 것이 바람직하다.", a: "O", e: "중독 예방의 시작은 자신의 상태를 인정하고 주변에 도움을 청해 함께 규칙을 만들어가는 것입니다." }
+];
+
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-.5); }
+
+let mode=null, quizSet=[], idx=0, score=0, showResult=false, selected=null;
+
+function getGrowth(){
+  const n=quizSet.length;
+  if(score===n) return {title:"만개한 꽃 정원 🌸",msg:"향기로운 꽃들이 활짝 피어났어요! 최고의 마음 정원사입니다.",color:"#db2777",bg:"#fdf2f8"};
+  if(score>=10) return {title:"쑥쑥 자라는 정원 🍃",msg:"싱그러운 잎들이 쑥쑥 자라나고 있어요. 곧 예쁜 꽃이 피겠네요!",color:"#16a34a",bg:"#f0fdf4"};
+  return {title:"꿈틀대는 새싹 정원 🌱",msg:"소중한 마음의 씨앗이 싹을 틔웠어요. 이제부터 무럭무럭 자랄 거예요!",color:"#ca8a04",bg:"#fefce8"};
+}
+
+function render(){
+  const app=document.getElementById('app');
+  if(!mode){
+    app.innerHTML=`
+      <h1>🌱 마음 정원</h1>
+      <p class="subtitle">퀴즈 씨앗을 심어 예쁜 정원을 가꿔보세요!</p>
+      <button class="btn btn-elem" onclick="startQuiz('e')">초등학생용</button>
+      <button class="btn btn-mid" onclick="startQuiz('m')">중·고등학생용</button>
+      <div class="footer-org">남원위(Wee)센터</div>`;
+    return;
+  }
+  const isEnd = idx===quizSet.length-1 && showResult;
+  const prog = ((idx+(showResult?1:0))/quizSet.length*100).toFixed(1);
+  if(isEnd){
+    const g=getGrowth();
+    app.innerHTML=`
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+      <div class="final-badge" style="background:${g.bg}">
+        <div class="final-title" style="color:${g.color}">${g.title}</div>
+        <div class="final-msg">${g.msg}</div>
+      </div>
+      <div class="score-box">
+        <div class="score-label">수확한 퀴즈 씨앗</div>
+        <span class="score-num">${score}</span><span class="score-total"> / ${quizSet.length}</span>
+      </div>
+      <div class="footer-info">
+        <div class="footer-hint">도움이 필요할 땐 언제나 우리 곁에</div>
+        <div class="footer-tel">남원위(Wee)센터 063-635-8530</div>
+        <div class="footer-sub">24시간 상담: 자살예방(109) · 청소년전화(1388) · 정신건강(1577-0199)</div>
+      </div>
+      <button class="btn-home" style="margin-top:20px" onclick="goHome()">처음으로 돌아가기</button>`;
+    return;
+  }
+  const q=quizSet[idx];
+  app.innerHTML=`
+    <div class="progress-bar"><div class="progress-fill" style="width:${prog}%"></div></div>
+    <div class="nav">
+      <button class="nav-home" onclick="goHome()">🏠 처음으로</button>
+      <span class="nav-count">${idx+1} / ${quizSet.length}</span>
+    </div>
+    <div class="question">${q.q}</div>
+    ${!showResult
+      ? `<div class="ox-row">
+           <button class="btn-o" onclick="answer('O')">O</button>
+           <button class="btn-x" onclick="answer('X')">X</button>
+         </div>`
+      : `<div class="result-box ${selected===q.a?'correct':'wrong'}">
+           ${selected===q.a ? '정답이에요! 🌼' : '괜찮아요! 다음 문제에서 맞히면 돼요 🌼'}
+         </div>
+         <div class="explain">${q.e}</div>
+         <button class="btn-next" onclick="next()">다음 문제 ➔</button>`
+    }
+    <div style="text-align:center;margin-top:20px;opacity:.4;font-size:.8rem;font-weight:700;color:#6b7280">남원위(Wee)센터 063-635-8530</div>`;
+}
+
+function startQuiz(m){
+  mode=m; quizSet=shuffle(m==='e'?elementaryData:middleData);
+  idx=0; score=0; showResult=false; selected=null; render();
+}
+function answer(c){
+  selected=c; showResult=true;
+  if(c===quizSet[idx].a){
+    score++;
+    confetti({particleCount:100,spread:70,origin:{y:.6},colors:['#4ade80','#fbbf24','#f472b6']});
+  }
+  render();
+}
+function next(){ showResult=false; selected=null; idx++; render(); }
+function goHome(){ mode=null; render(); }
+
+render();
+</script>
 </body>
 </html>
