@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마음 정원 퀴즈 - 남원위(Wee)센터</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap');
+        body { font-family: 'Nanum+Gothic', sans-serif; line-height: 1.6; }
+        .break-keep { word-break: keep-all; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-green-50 text-gray-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const elementaryData = [
+            { q: "도움이 필요할 때 24시간 전화할 수 있는 번호는 109이다.", a: "O", e: "109는 '1명의 생명도 자살 없이(0) 구하자(9)'라는 뜻이에요. 24시간 언제든 여러분의 이야기를 들어줄 준비가 되어 있답니다." },
+            { q: "마음이 힘들 때 109 외에도 1388(청소년전화)이나 129(보건복지상담)를 통해서도 도움을 받을 수 있다.", a: "O", e: "맞아요! 109뿐만 아니라 청소년을 위한 1388, 보건복지 도움을 주는 129 등 다양한 곳에서 여러분을 기다리고 있어요." },
+            { q: "죽고 싶다는 말을 자주 하는 사람은 실제로 행동하지 않을 것이다.", a: "X", e: "죽고 싶다는 말은 도와달라는 아주 중요한 신호예요. 절대 가볍게 넘기지 말고 어른들에게 알려야 해요." },
+            { q: "친구가 비밀이라고 해도, 친구의 안전을 위해서라면 선생님께 말씀드리는 것이 좋다.", a: "O", e: "친구의 생명을 지키는 일은 비밀을 지키는 것보다 훨씬 중요해요. 혼자 고민하지 말고 믿을 수 있는 어른에게 꼭 말해요." },
+            { q: "누구나 살면서 가끔은 아주 힘든 마음을 가질 수 있다.", a: "O", e: "힘든 마음은 누구나 겪을 수 있는 자연스러운 일이에요. 하지만 그때는 꼭 도움을 받아야 해요." },
+            { q: "마음이 아주 힘든 사람은 힘든 티를 미리 내기도 한다.", a: "O", e: "말투가 변하거나, 소중한 물건을 나눠주는 등 위험한 신호를 미리 보내기도 해요." },
+            { q: "자살하고 싶어 하는 사람은 미리 신호를 보낸다.", a: "O", e: "갑자기 주변을 정리하거나 평소와 다른 모습을 보인다면, 그것은 도와달라는 마음의 신호일 수 있어요." },
+            { q: "죽고 싶다고 말하는 사람은 그저 관심받고 싶어서 그러는 것이다.", a: "X", e: "관심을 끌려는 것이 아니라, 지금 너무 힘들어서 어찌할 바를 모르는 상태인 거예요. 진심 어린 관심이 필요해요." },
+            { q: "힘들어하는 친구에게 '진짜 죽을 건 아니지?'라고 직접 묻는 것은 위험하다.", a: "X", e: "오히려 조심스럽고 직접적으로 물어보는 것이 친구의 마음을 열고 도움을 줄 수 있는 시작이 돼요." },
+            { q: "대부분의 나쁜 일은 아무 예고 없이 갑자기 일어난다.", a: "X", e: "주의 깊게 살펴보면 평소와 다른 행동이나 표정 등 미리 알 수 있는 신호들이 많이 있어요." },
+            { q: "SNS에 슬픈 글을 올리는 친구는 이제 마음이 다 풀린 것이니 걱정 안 해도 된다.", a: "X", e: "글을 올린 후에도 마음은 계속 힘들 수 있어요. 괜찮은지 한 번 더 물어봐 주는 따뜻함이 필요해요." },
+            { q: "스트레스 중에는 우리를 힘나게 하는 좋은 스트레스도 있다.", a: "O", e: "운동을 하거나 즐거운 도전을 할 때 생기는 기분 좋은 긴장감은 우리 몸과 마음을 건강하게 해 주기도 해요." },
+            { q: "우울한 마음(우울증)은 치료가 불가능하다.", a: "X", e: "우울증은 마음의 감기와 같아서, 전문가의 도움을 받으면 충분히 좋아지고 치료될 수 있어요." },
+            { q: "정신적인 아픔은 마음이 약한 사람만 겪는 것이다.", a: "X", e: "몸이 아플 수 있는 것처럼, 마음도 누구나 아플 수 있어요. 마음이 약해서 생기는 병이 아니랍니다." },
+            { q: "너무 우울할 때는 혼자서 꾹 참고 노력하면 다 해결된다.", a: "X", e: "혼자 참는 것보다 가족, 선생님, 전문가의 도움을 받을 때 훨씬 더 빠르고 안전하게 좋아질 수 있어요." },
+            { q: "학교폭력은 친구를 때리는 것만 해당한다.", a: "X", e: "말이나 문자로 상처를 주는 것, 따돌리는 것, 싫어하는 행동을 억지로 시키는 것 모두 학교폭력이에요." },
+            { q: "친구가 하기 싫어하는 행동을 강제로 시키는 것은 장난이 아니라 폭력이다.", a: "O", e: "상대방이 거절하거나 기분 나빠하는 행동을 억지로 시키는 것은 명백한 학교폭력이에요." },
+            { q: "학교폭력이 일어나는 이유는 괴롭힘을 당하는 친구에게 문제가 있기 때문이다.", a: "X", e: "폭력의 책임은 언제나 가해자에게 있어요. 어떤 이유로도 폭력은 정당화될 수 없답니다." },
+            { q: "나는 착하게 지내면 절대 학교폭력을 겪지 않을 것이다.", a: "X", e: "안타깝게도 학교폭력은 누구에게나 일어날 수 있는 일이에요. 그래서 우리 모두가 서로를 지켜주는 마음이 필요해요." },
+            { q: "게임 시간이 부족하다고 느껴지면 부모님과 대화해서 시간을 다시 정해본다.", a: "O", e: "몰래 하기보다 부모님과 상의해서 규칙을 정하는 것이 가장 건강하고 즐겁게 게임을 즐기는 방법이에요." }
+        ];
+
+        const middleData = [
+            { q: "자살예방 상담전화 109는 '한(1) 명의 생명도(0) 구하자(9)'라는 뜻으로 통합 운영되고 있다.", a: "O", e: "2024년부터 기존의 여러 번호를 통합하여 '109'로 24시간 상담이 가능하며, 긴박한 순간에 누구나 쉽게 기억할 수 있도록 만들어졌습니다." },
+            { q: "위기 상황에서 109 외에 정신건강 상담전화(1577-0199)나 보건복지상담센터(129)를 이용할 수 있다.", a: "O", e: "그렇습니다. 109뿐만 아니라 정신건강 전용 1577-0199, 복지 전반의 129, 청소년 상담 1388 등 다양한 유관기관이 24시간 열려 있습니다." },
+            { q: "자살에 대해 반복적으로 언급하는 사람은 실제로 자살을 시도하지 않는다.", a: "X", e: "언어적 표현은 자살을 고민하는 사람의 가장 강력한 구조요청 신호입니다. 이를 가볍게 여기는 것은 매우 위험합니다." },
+            { q: "자살 위험이 있는 친구의 비밀을 지켜주기로 약속했다면 절대 다른 사람에게 말해서는 안 된다.", a: "X", e: "생명이 달린 문제는 비밀 보장보다 안전이 우선입니다. 즉시 전문가나 보호자에게 알려 개입이 이루어지도록 해야 합니다." },
+            { q: "자살 사고(생각)는 특정한 사람만이 아닌, 누구나 경험할 수 있는 심리적 위기이다.", a: "O", e: "극심한 스트레스 상황에서는 누구나 위기를 겪을 수 있습니다. 이는 비정상적인 것이 아니며 도움을 받으면 극복 가능합니다." },
+            { q: "자살 시도 전에는 대부분 언어, 행동, 정서적 경고 신호를 보낸다.", a: "O", e: "주변을 정리하거나, 죽음에 대해 언급하거나, 감정 기복이 심해지는 등의 신호를 주의 깊게 살펴야 합니다." },
+            { q: "자살을 언급하는 사람의 주된 목적은 타인의 주의를 끌기 위함이다.", a: "X", e: "단순한 관심 끌기가 아니라, 고통을 감당할 수 없어 마지막으로 내미는 도움의 손길인 경우가 많습니다." },
+            { q: "힘들어하는 사람에게 '자살'이라는 단어를 직접 언급하며 묻는 것은 자살을 부추기는 행위이다.", a: "X", e: "오히려 직접적으로 묻는 것이 상대방에게 자신의 고통을 털어놓을 기회를 제공하고 안정감을 줄 수 있습니다." },
+            { q: "대부분의 자살은 특별한 징후 없이 갑자기 충동적으로 일어난다.", a: "X", e: "충동적인 경우도 있으나, 대개는 오랜 기간 고민하며 주변에 여러 가지 위험 신호를 보낸 뒤 발생합니다." },
+            { q: "SNS에 위험한 글을 올린 후 시간이 지났다면 이미 감정이 가라앉은 것이므로 위험하지 않다.", a: "X", e: "SNS 게시물은 당시의 심각한 위기 상태를 반영합니다. 글을 내렸거나 시간이 지났어도 반드시 안전을 확인해야 합니다." },
+            { q: "적당한 스트레스는 일의 능률을 높여주는 등 긍정적인 역할을 하기도 한다.", a: "O", e: "이를 '유스트레스(Eustress)'라고 하며, 적절한 긴장감은 성취감과 동기를 부여하는 데 도움이 됩니다." },
+            { q: "우울증은 현대 의학으로 치료가 불가능한 불치병이다.", a: "X", e: "우울증은 전문가의 상담과 약물 치료를 통해 충분히 완치될 수 있으며, 일상 복귀가 가능한 질환입니다." },
+            { q: "정신질환은 개인의 의지가 약하거나 정신력이 부족해서 생기는 병이다.", a: "X", e: "정신질환은 생물학적, 환경적, 유전적 요인 등 다양한 원인으로 발생하며, 결코 개인의 의지 탓이 아닙니다." },
+            { q: "우울증은 심리적인 문제이므로 본인의 강한 의지만 있다면 혼자서 이겨낼 수 있다.", a: "X", e: "우울증은 뇌의 호르몬 조절 등이 동반되는 질환이므로, 의지만 강조하기보다 전문가의 체계적인 치료가 필수적입니다." },
+            { q: "학교폭력은 신체적 가해 행위만을 의미한다.", a: "X", e: "언어폭력, 사이버폭력, 금품갈취, 따돌림, 강요 등 상대방에게 정신적·물질적 피해를 주는 모든 행위가 포함됩니다." },
+            { q: "본인이 하기 싫은 행동을 강제로 시키는 '강요' 행위는 학교폭력에 해당한다.", a: "O", e: "상대의 의사에 반하여 위협이나 힘으로 어떤 행위를 하게 하는 것은 심각한 인권 침해이자 학교폭력입니다." },
+            { q: "학교폭력의 원인은 피해자가 먼저 원인(행동 등)을 제공한 경우가 많다.", a: "X", e: "폭력의 정당한 사유는 세상에 존재하지 않습니다. 모든 폭력의 책임은 가해자에게 있으며 피해자 탓을 해서는 안 됩니다." },
+            { q: "나는 원만한 대인관계를 유지하므로 평생 학교폭력과 무관할 것이다.", a: "X", e: "학교폭력은 장소와 대상을 가리지 않고 누구에게나 발생할 수 있습니다. 방관하지 않고 함께 대응하는 자세가 중요합니다." },
+            { q: "부모님이 자리를 비우셨을 때는 평소 규칙보다 더 오랜 시간 게임을 해도 무방하다.", a: "X", e: "자기 조절 능력은 자기 관리의 핵심입니다. 타인의 감시 유무와 상관없이 스스로 약속을 지키는 태도가 필요합니다." },
+            { q: "게임 시간이 과도하다고 느껴지면 보호자와 상의하여 조절하는 것이 바람직하다.", a: "O", e: "중독 예방의 시작은 자신의 상태를 인정하고 주변에 도움을 청해 함께 규칙을 만들어가는 것입니다." }
+        ];
+
+        function App() {
+            const [mode, setMode] = useState(null);
+            const [quizSet, setQuizSet] = useState([]);
+            const [index, setIndex] = useState(0);
+            const [score, setScore] = useState(0);
+            const [showResult, setShowResult] = useState(false);
+            const [selected, setSelected] = useState(null);
+
+            const shuffle = (array) => [...array].sort(() => Math.random() - 0.5);
+
+            const startQuiz = (m) => {
+                const data = m === "e" ? elementaryData : middleData;
+                setQuizSet(shuffle(data));
+                setMode(m);
+                setIndex(0);
+                setScore(0);
+                setShowResult(false);
+            };
+
+            const handleAnswer = (choice) => {
+                setSelected(choice);
+                setShowResult(true);
+                if (choice === quizSet[index].a) {
+                    setScore(score + 1);
+                    confetti({
+                        particleCount: 100,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#4ade80', '#fbbf24', '#f472b6']
+                    });
+                }
+            };
+
+            const next = () => {
+                setShowResult(false);
+                setSelected(null);
+                if (index < quizSet.length - 1) setIndex(index + 1);
+            };
+
+            const getGrowthStatus = () => {
+                if (score === quizSet.length) return { title: "만개한 꽃 정원 🌸", msg: "향기로운 꽃들이 활짝 피어났어요! 최고의 마음 정원사입니다.", color: "text-pink-600", bg: "bg-pink-50" };
+                if (score >= 10) return { title: "쑥쑥 자라는 정원 🍃", msg: "싱그러운 잎들이 쑥쑥 자라나고 있어요. 곧 예쁜 꽃이 피겠네요!", color: "text-green-600", bg: "bg-green-50" };
+                return { title: "꿈틀대는 새싹 정원 🌱", msg: "소중한 마음의 씨앗이 싹을 틔웠어요. 이제부터 무럭무럭 자랄 거예요!", color: "text-yellow-600", bg: "bg-yellow-50" };
+            };
+
+            if (!mode) {
+                return (
+                    <div className="min-h-screen flex items-center justify-center bg-green-200 p-6">
+                        <div className="bg-white p-10 rounded-3xl shadow-2xl text-center max-w-md w-full space-y-8 fade-in">
+                            <h1 className="text-4xl font-extrabold text-green-700">🌱 마음 정원</h1>
+                            <p className="text-gray-500 font-bold break-keep">퀴즈 씨앗을 심어 예쁜 정원을 가꿔보세요!</p>
+                            <div className="space-y-4">
+                                <button onClick={() => startQuiz("e")} className="w-full py-5 bg-green-400 hover:bg-green-500 text-white text-2xl font-bold rounded-2xl shadow-lg transition-all active:scale-95">초등학생용</button>
+                                <button onClick={() => startQuiz("m")} className="w-full py-5 bg-green-600 hover:bg-green-700 text-white text-2xl font-bold rounded-2xl shadow-lg transition-all active:scale-95">중·고등학생용</button>
+                            </div>
+                            <div className="pt-4 text-sm text-gray-400 font-bold border-t">남원위(Wee)센터</div>
+                        </div>
+                    </div>
+                );
+            }
+
+            const isEnd = index === quizSet.length - 1 && showResult;
+
+            return (
+                <div className="min-h-screen flex flex-col items-center justify-center bg-green-100 p-4">
+                    <div className="bg-white p-8 rounded-3xl w-full max-w-2xl shadow-xl space-y-6 relative overflow-hidden">
+                        <div className="w-full bg-gray-200 h-3 rounded-full overflow-hidden">
+                            <div className="bg-green-500 h-full transition-all duration-500" style={{ width: `${((index + (showResult ? 1 : 0)) / quizSet.length) * 100}%` }}></div>
+                        </div>
+
+                        {!isEnd ? (
+                            <>
+                                <div className="flex justify-between items-center text-sm font-bold text-green-600">
+                                    <button onClick={() => setMode(null)} className="flex items-center gap-1 text-gray-400 hover:text-green-600 transition-colors">
+                                        🏠 처음으로
+                                    </button>
+                                    <span>{index + 1} / {quizSet.length}</span>
+                                </div>
+                                <div className="py-8">
+                                    <h2 className="text-2xl font-extrabold text-gray-800 text-center break-keep leading-snug">
+                                        {quizSet[index].q}
+                                    </h2>
+                                </div>
+                                {!showResult ? (
+                                    <div className="grid grid-cols-2 gap-6">
+                                        <button onClick={() => handleAnswer("O")} className="py-10 bg-blue-50 text-blue-600 border-4 border-blue-200 rounded-3xl text-6xl hover:bg-blue-100 transition-all active:scale-95">O</button>
+                                        <button onClick={() => handleAnswer("X")} className="py-10 bg-red-50 text-red-600 border-4 border-red-200 rounded-3xl text-6xl hover:bg-red-100 transition-all active:scale-95">X</button>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-6 fade-in">
+                                        <div className={`text-center py-3 px-4 rounded-xl font-black text-xl ${selected === quizSet[index].a ? "bg-blue-100 text-blue-700" : "bg-orange-100 text-orange-700"}`}>
+                                            {selected === quizSet[index].a ? "정답이에요! 🌼" : "괜찮아요! 다음 문제에서 맞히면 돼요 🌼"}
+                                        </div>
+                                        <div className="bg-gray-50 p-6 rounded-2xl border-l-8 border-green-400">
+                                            <p className="text-gray-700 leading-relaxed break-keep font-medium">{quizSet[index].e}</p>
+                                        </div>
+                                        <button onClick={next} className="w-full py-5 bg-green-500 text-white text-xl font-bold rounded-2xl hover:bg-green-600 shadow-md">다음 문제 ➔</button>
+                                    </div>
+                                )}
+                            </>
+                        ) : (
+                            <div className="space-y-8 fade-in text-center">
+                                <div className={`py-6 rounded-3xl ${getGrowthStatus().bg}`}>
+                                    <h3 className={`text-3xl font-black mb-2 ${getGrowthStatus().color}`}>{getGrowthStatus().title}</h3>
+                                    <p className="text-xl font-bold text-gray-700 break-keep px-4">{getGrowthStatus().msg}</p>
+                                </div>
+                                <div className="bg-yellow-50 p-6 rounded-3xl border-2 border-yellow-200 inline-block px-12">
+                                    <p className="text-gray-500 font-bold mb-1">수확한 퀴즈 씨앗</p>
+                                    <span className="text-4xl font-black text-yellow-700">{score}</span>
+                                    <span className="text-xl font-bold text-yellow-600"> / {quizSet.length}</span>
+                                </div>
+                                <div className="pt-8 border-t space-y-2">
+                                    <p className="text-gray-400 font-bold">도움이 필요할 땐 언제나 우리 곁에</p>
+                                    <p className="text-2xl font-black text-green-700">남원위(Wee)센터 063-635-8530</p>
+                                    <div className="text-xs text-gray-400 mt-2">
+                                        24시간 상담: 자살예방(109), 청소년전화(1388), 정신건강(1577-0199)
+                                    </div>
+                                </div>
+                                <button onClick={() => setMode(null)} className="w-full py-4 bg-gray-200 text-gray-600 font-bold rounded-2xl hover:bg-gray-300">처음으로 돌아가기</button>
+                            </div>
+                        )}
+                        {!isEnd && (
+                            <div className="text-center pt-4 opacity-50 flex flex-col gap-2">
+                                <p className="text-xs font-bold text-gray-500">남원위(Wee)센터 063-635-8530</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
